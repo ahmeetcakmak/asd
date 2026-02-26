@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String     @id @default(uuid())
+  email        String    @unique
+  phone          String?    @map("phone")
+  passwordHash   String     @map("password_hash")
+  displayName    String?    @map("display_name")
+  role           String
+  branchId       String?    @map("branch_id")
+  centerId       String?    @map("center_id")
+  isActive       Boolean    @default(true) @map("is_active")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  branch         Branch?    @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  center         Center?    @relation(fields: [centerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  auditLogs      AuditLog[]
+  refreshSessions RefreshSession[]
+  approvedOrders Order[] @relation("OrderApprovedBy")
+  deliveredOrders Order[] @relation("OrderDeliveredBy")
+
+  @@index([branchId], map: "idx_users_branch_id")
+  @@index([centerId], map: "idx_users_center_id")
+  @@index([phone], map: "idx_users_phone")
+  @@map("users")
+}
+
+model Center {
+  id         String   @id @default(uuid())
+  name       String
+  manager    String?
+  phone      String?
+  email      String?
+  address    String?
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  users      User[]
+  branches   Branch[]
+
+  @@map("centers")
+}
+
+model Branch {
+  id              String                 @id @default(uuid())
+  name            String
+  manager         String?
+  phone           String?
+  email           String?
+  address         String?
+  centerId        String?                @map("center_id")
+  isActive        Boolean                @default(true) @map("is_active")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  center          Center?                @relation(fields: [centerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           User[]
+  orders          Order[]
+  priceAdjustment BranchPriceAdjustment?
+  productAdjustments BranchProductAdjustment[]
+
+  @@index([centerId], map: "idx_branches_center_id")
+  @@map("branches")
+}
+
+model Product {
+  id         String      @id @default(uuid())
+  code       String      @unique
+  name       String
+  basePrice  Decimal     @map("base_price") @db.Decimal(12, 2)
+  imageUrl   String?     @map("image_url")
+  imageKey   String?     @map("image_key")
+  isActive   Boolean     @default(true) @map("is_active")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  orderItems OrderItem[]
+  carryovers OrderCarryover[]
+  branchAdjustments BranchProductAdjustment[]
+
+  @@map("products")
+}
+
+model BranchPriceAdjustment {
+  id        String   @id @default(uuid())
+  branchId  String   @unique @map("branch_id")
+  percent   Decimal  @db.Decimal(5, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@map("branch_price_adjustments")
+}
+
+model BranchProductAdjustment {
+  id          String   @id @default(uuid())
+  branchId    String   @map("branch_id")
+  productId   String   @map("product_id")
+  extraAmount Decimal  @map("extra_amount") @db.Decimal(12, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  branch      Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, productId], map: "uq_branch_product_adjustments_branch_product")
+  @@index([branchId], map: "idx_branch_product_adjustments_branch_id")
+  @@index([productId], map: "idx_branch_product_adjustments_product_id")
+  @@map("branch_product_adjustments")
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  orderNo     String      @unique @map("order_no")
+  branchId    String      @map("branch_id")
+  status      String      @default("ONAY_BEKLIYOR")
+  deliveryDate DateTime   @map("delivery_date") @db.Date
+  deliveryTime String     @map("delivery_time")
+  note        String?
+  totalTray   Int         @map("total_tray")
+  totalAmount Decimal     @map("total_amount") @db.Decimal(12, 2)
+  approvedBy  String?     @map("approved_by")
+  approvedAt  DateTime?   @map("approved_at")
+  deliveryStatus String   @default("TESLIM_BEKLIYOR") @map("delivery_status")
+  deliveredBy String?     @map("delivered_by")
+  deliveredAt DateTime?   @map("delivered_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  branch      Branch      @relation(fields: [branchId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  approvedByUser User?    @relation("OrderApprovedBy", fields: [approvedBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  deliveredByUser User?   @relation("OrderDeliveredBy", fields: [deliveredBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items       OrderItem[]
+  carryovers  OrderCarryover[]
+
+  @@index([branchId], map: "idx_orders_branch_id")
+  @@index([createdAt], map: "idx_orders_created_at")
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String   @map("order_id")
+  productId String   @map("product_id")
+  qtyTray   Int      @map("qty_tray")
+  approvedQtyTray Int? @map("approved_qty_tray")
+  unitPrice Decimal  @map("unit_price") @db.Decimal(12, 2)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@index([orderId], map: "idx_order_items_order_id")
+  @@index([productId], map: "idx_order_items_product_id")
+  @@map("order_items")
+}
+
+model OrderCarryover {
+  id        String   @id @default(uuid())
+  orderId   String   @map("order_id")
+  productId String   @map("product_id")
+  qtyKg     Decimal  @map("qty_kg") @db.Decimal(12, 3)
+  createdAt DateTime @default(now()) @map("created_at")
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([orderId, productId], map: "uq_order_carryovers_order_product")
+  @@index([orderId], map: "idx_order_carryovers_order_id")
+  @@index([productId], map: "idx_order_carryovers_product_id")
+  @@map("order_carryovers")
+}
+
+model AuditLog {
+  id          String    @id @default(uuid())
+  actorUserId String?   @map("actor_user_id")
+  action      String
+  entity      String
+  entityId    String?   @map("entity_id")
+  before      String?   @map("before_json")
+  after       String?   @map("after_json")
+  meta        String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  actorUser   User?     @relation(fields: [actorUserId], references: [id])
+
+  @@index([createdAt], map: "idx_audit_logs_created_at")
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedBy String?  @map("updated_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+model RefreshSession {
+  id           String    @id @default(uuid())
+  jti          String    @unique
+  userId       String    @map("user_id")
+  expiresAt    DateTime  @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  replacedByJti String?  @map("replaced_by_jti")
+  ipAddress    String?   @map("ip_address")
+  userAgent    String?   @map("user_agent")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_refresh_sessions_user_id")
+  @@index([expiresAt], map: "idx_refresh_sessions_expires_at")
+  @@map("refresh_sessions")
+}

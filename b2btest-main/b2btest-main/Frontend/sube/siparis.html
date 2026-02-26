@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borekci Siparis | B2B Tedarik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #f3ede0;
+      --bg-2: #d8f0e3;
+      --ink: #13221f;
+      --accent: #e86f51;
+      --card: rgba(255, 255, 255, 0.74);
+      --border: rgba(19, 34, 31, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, #fef6d8 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, #d4f6eb 0%, transparent 35%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      padding: 1.2rem;
+    }
+    .blob {
+      position: fixed;
+      z-index: -1;
+      width: 35vmax;
+      aspect-ratio: 1;
+      border-radius: 42% 58% 70% 30% / 30% 41% 59% 70%;
+      background: color-mix(in srgb, var(--accent) 60%, #fff);
+      filter: blur(30px);
+      opacity: 0.26;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .blob.one { top: -8vmax; left: -10vmax; }
+    .blob.two { bottom: -12vmax; right: -8vmax; animation-delay: 2s; }
+    @keyframes drift {
+      from { transform: translateY(-10px) rotate(0deg); }
+      to { transform: translateY(12px) rotate(18deg); }
+    }
+    .wrap {
+      width: min(1050px, 100%);
+      margin: 0 auto;
+      animation: rise 700ms ease-out both;
+    }
+    @keyframes rise {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: clamp(1rem, 2.2vw, 1.8rem);
+      box-shadow: 0 24px 60px rgba(19, 34, 31, 0.12);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .3rem .7rem;
+      font-size: .8rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.65);
+    }
+    h1 {
+      margin: .7rem 0 .4rem;
+      font-family: "Fraunces", serif;
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .muted { margin: 0; }
+    .nav {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      align-content: flex-start;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: .5rem .75rem;
+      background: rgba(255, 255, 255, .72);
+      font-weight: 600;
+      height: fit-content;
+    }
+    form { display: grid; gap: 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: .8rem;
+    }
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .62);
+      padding: .85rem;
+      display: grid;
+      gap: .5rem;
+      position: relative;
+    }
+    .item.passive {
+      border-color: rgba(171, 47, 47, .35);
+      background: rgba(255, 240, 240, .72);
+    }
+    .item strong { font-size: 1.05rem; }
+    .price {
+      font-size: .9rem;
+      font-weight: 600;
+      color: rgba(19, 34, 31, .8);
+    }
+    .passive-note {
+      font-size: .84rem;
+      font-weight: 600;
+      color: #7d2525;
+      background: rgba(255, 226, 226, .85);
+      border: 1px solid rgba(171, 47, 47, .35);
+      border-radius: 999px;
+      width: fit-content;
+      padding: .15rem .55rem;
+    }
+    label { font-size: .9rem; font-weight: 600; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .85);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: .7rem .8rem;
+      font: inherit;
+      outline: none;
+      margin-top: .35rem;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus, textarea:focus {
+      border-color: color-mix(in srgb, var(--accent) 50%, var(--ink));
+      box-shadow: 0 0 0 4px rgba(232, 111, 81, 0.15);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: .8rem;
+    }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: .85rem 1.1rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .btn.primary {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(19, 34, 31, .28);
+    }
+    .btn.secondary {
+      background: rgba(255, 255, 255, .75);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .actions {
+      display: flex;
+      gap: .8rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .cart-total {
+      margin-top: .2rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .75);
+      padding: .8rem .9rem;
+      font-weight: 600;
+    }
+    .notice-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 40;
+      background: rgba(19, 34, 31, .22);
+      backdrop-filter: blur(2px);
+    }
+    .notice-modal.show {
+      display: flex;
+    }
+    .notice-card {
+      width: min(420px, 100%);
+      border-radius: 14px;
+      border: 1px solid rgba(19, 34, 31, .2);
+      background: rgba(255, 255, 255, .95);
+      box-shadow: 0 14px 34px rgba(19, 34, 31, .22);
+      padding: .95rem 1rem;
+    }
+    .notice-card.success {
+      border-color: rgba(74, 140, 92, .45);
+      background: rgba(216, 240, 227, .96);
+      color: #143322;
+    }
+    .notice-card.error {
+      border-color: rgba(171, 47, 47, .48);
+      background: rgba(255, 226, 226, .97);
+      color: #6e1f1f;
+    }
+    .notice-title {
+      font-weight: 700;
+      margin-bottom: .35rem;
+    }
+    .notice-text {
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .notice-count {
+      margin-top: .55rem;
+      font-size: .86rem;
+      font-weight: 700;
+      opacity: .86;
+    }
+    .item-thumb {
+      position: absolute;
+      top: .75rem;
+      right: .75rem;
+      width: 66px;
+      height: 56px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, .78);
+      object-fit: cover;
+    }
+    .item-thumb.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      font-weight: 700;
+      color: rgba(19, 34, 31, .58);
+      border-style: dashed;
+    }
+    .item.with-thumb strong,
+    .item.with-thumb .price {
+      padding-right: 78px;
+    }
+    .carryover-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 45;
+      background: rgba(19, 34, 31, .28);
+      backdrop-filter: blur(2px);
+    }
+    .carryover-modal.show { display: flex; }
+    .carryover-card {
+      width: min(560px, 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(19, 34, 31, .2);
+      background: rgba(255, 255, 255, .97);
+      box-shadow: 0 16px 36px rgba(19, 34, 31, .22);
+      padding: .95rem 1rem;
+    }
+    .carryover-card h3 {
+      margin: .1rem 0 .25rem;
+      font-size: 1.05rem;
+    }
+    .carryover-hint {
+      font-size: .9rem;
+      color: rgba(19, 34, 31, .82);
+      margin-bottom: .6rem;
+    }
+    .carryover-list {
+      display: grid;
+      gap: .55rem;
+      max-height: min(48vh, 380px);
+      overflow: auto;
+      padding-right: .2rem;
+    }
+    .carryover-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .84);
+      padding: .55rem .62rem;
+    }
+    .carryover-row strong {
+      display: block;
+      margin-bottom: .15rem;
+    }
+    .carryover-row .mini {
+      font-size: .82rem;
+      opacity: .8;
+      margin-bottom: .35rem;
+    }
+    .carryover-row input {
+      margin-top: 0;
+      max-width: 220px;
+    }
+    .carryover-empty {
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      padding: .72rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, .75);
+    }
+    .carryover-actions {
+      display: flex;
+      gap: .55rem;
+      flex-wrap: wrap;
+      margin-top: .7rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <div class="wrap">
+    <main class="panel">
+      <div class="top">
+        <div>
+          <h1>Borekci Siparis Paneli</h1>
+          <p class="muted">Secilen borekler tepsi adedi ile merkeze iletilir.</p>
+        </div>
+        <nav class="nav">
+          <a href="siparis.html">Siparis Ver</a>
+          <a href="siparislerim.html">Siparislerim</a>
+          <a href="../merkez/merkez.html">Merkez Paneli</a>
+        </nav>
+      </div>
+
+      <form id="orderForm" action="#" method="post">
+        <section class="grid" id="productGrid"></section>
+
+        <section class="meta">
+          <label>Teslimat Tarihi
+            <input type="date" id="teslimatTarihi" name="teslimat_tarihi" required>
+          </label>
+          <label>Teslimat Saati
+            <input type="time" id="teslimatSaati" name="teslimat_saati" value="07:00" required>
+          </label>
+        </section>
+
+        <label>Merkeze Not
+          <textarea name="merkez_notu" id="merkezNotu" rows="3" placeholder="Orn: Sabah sevkiyatina dahil edin."></textarea>
+        </label>
+
+        <div class="actions">
+          <button class="btn primary" type="submit">Siparisi Merkeze Gonder</button>
+          <a class="btn secondary" href="siparislerim.html">Siparislerimi Gor</a>
+        </div>
+        <div class="cart-total" id="cartTotal">Sepet Tutari: 0 TL (0 tepsi)</div>
+      </form>
+    </main>
+  </div>
+  <div id="noticeModal" class="notice-modal" aria-live="polite">
+    <div id="noticeCard" class="notice-card">
+      <div id="noticeTitle" class="notice-title">Bilgi</div>
+      <div id="noticeText" class="notice-text"></div>
+      <div id="noticeCount" class="notice-count"></div>
+    </div>
+  </div>
+  <div id="carryoverModal" class="carryover-modal">
+    <div class="carryover-card">
+      <h3>Dunden Kalan Urun Bilgisi</h3>
+      <div class="carryover-hint">Bir onceki gun siparis verdigin urunlerden elinde kalan varsa kg cinsinden gir. Hepsi varsayilan 0 gelir.</div>
+      <div id="carryoverList" class="carryover-list"></div>
+      <div class="carryover-actions">
+        <button id="carryoverSkipBtn" class="btn secondary" type="button">Kalan Yok, Devam Et</button>
+        <button id="carryoverConfirmBtn" class="btn primary" type="button">Tamam ve Siparisi Gonder</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/app-config.js?v=20260226"></script>
+  <script src="../assets/role-guard.js"></script>
+  <script>
+    const form = document.getElementById("orderForm");
+    const cartTotal = document.getElementById("cartTotal");
+    const teslimatTarihi = document.getElementById("teslimatTarihi");
+    const teslimatSaati = document.getElementById("teslimatSaati");
+    const merkezNotu = document.getElementById("merkezNotu");
+    const productGrid = document.getElementById("productGrid");
+    const noticeModal = document.getElementById("noticeModal");
+    const noticeCard = document.getElementById("noticeCard");
+    const noticeTitle = document.getElementById("noticeTitle");
+    const noticeText = document.getElementById("noticeText");
+    const noticeCount = document.getElementById("noticeCount");
+    const carryoverModal = document.getElementById("carryoverModal");
+    const carryoverList = document.getElementById("carryoverList");
+    const carryoverSkipBtn = document.getElementById("carryoverSkipBtn");
+    const carryoverConfirmBtn = document.getElementById("carryoverConfirmBtn");
+    const cfg = window.APP_CONFIG || {};
+    const apiBaseUrl = (cfg.API_BASE_URL || "http://localhost:4000/api").replace(/\/$/, "");    const session = window.AuthSession && window.AuthSession.get ? window.AuthSession.get() : null;
+    const branchName = (session && session.branchName) ? session.branchName : "Borekci Sube 01";
+    let numberInputs = [];
+    let branchContext = null;
+    let pendingSubmit = null;
+    let carryoverCandidates = [];
+    let noticeTimer = null;
+    let noticeTick = null;
+
+    function formatTL(value) {
+      return new Intl.NumberFormat("tr-TR").format(value) + " TL";
+    }
+
+    function toDateKey(dateValue) {
+      return dateValue.getFullYear() + "-" + String(dateValue.getMonth() + 1).padStart(2, "0") + "-" + String(dateValue.getDate()).padStart(2, "0");
+    }
+
+    function orderDateKey(isoText) {
+      if (!isoText) return "";
+      const d = new Date(isoText);
+      if (Number.isNaN(d.getTime())) return "";
+      return toDateKey(d);
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function hideNotice() {
+      if (noticeTimer) {
+        clearTimeout(noticeTimer);
+        noticeTimer = null;
+      }
+      if (noticeTick) {
+        clearInterval(noticeTick);
+        noticeTick = null;
+      }
+      noticeModal.classList.remove("show");
+      noticeText.textContent = "";
+      noticeCount.textContent = "";
+    }
+
+    function showNotice(type, message, durationMs) {
+      const duration = Math.max(500, Number(durationMs || 3000));
+      const kind = type === "success" ? "success" : "error";
+      hideNotice();
+      noticeCard.classList.remove("success", "error");
+      noticeCard.classList.add(kind);
+      noticeTitle.textContent = kind === "success" ? "Basarili" : "Uyari";
+      noticeText.textContent = message;
+      let remainSec = Math.ceil(duration / 1000);
+      noticeCount.textContent = remainSec + " sn sonra kapanacak";
+      noticeModal.classList.add("show");
+      noticeTick = setInterval(function () {
+        remainSec -= 1;
+        if (remainSec <= 0) {
+          clearInterval(noticeTick);
+          noticeTick = null;
+          return;
+        }
+        noticeCount.textContent = remainSec + " sn sonra kapanacak";
+      }, 1000);
+      noticeTimer = setTimeout(hideNotice, duration);
+    }
+
+    function closeCarryoverModal() {
+      carryoverModal.classList.remove("show");
+      carryoverList.innerHTML = "";
+      carryoverCandidates = [];
+      carryoverConfirmBtn.disabled = false;
+      carryoverSkipBtn.disabled = false;
+    }
+
+    async function loadCarryoverCandidates() {
+      const rows = await apiRequest("/orders/my/carryover-candidates", { method: "GET" });
+      return Array.isArray(rows) ? rows : [];
+    }
+
+    function renderCarryoverRows(rows) {
+      if (!rows.length) {
+        carryoverList.innerHTML = '<div class="carryover-empty">Dun siparis verilen urun bulunmuyor. Dilersen direkt devam edebilirsin.</div>';
+        return;
+      }
+      carryoverList.innerHTML = rows.map(function (row) {
+        return '' +
+          '<article class="carryover-row">' +
+          '  <strong>' + escapeHtml(row.name || "-") + '</strong>' +
+          '  <div class="mini">Dun siparis: ' + Number(row.yesterdayTray || 0) + ' tepsi</div>' +
+          '  <label>Kalan (kg)<input class="carryover-kg-input" type="number" min="0" step="0.1" value="' + Number(row.defaultKg || 0) + '" data-product-code="' + escapeHtml(row.productCode || "") + '" data-name="' + escapeHtml(row.name || "") + '"></label>' +
+          '</article>';
+      }).join("");
+    }
+
+    async function openCarryoverModal() {
+      carryoverCandidates = await loadCarryoverCandidates();
+      renderCarryoverRows(carryoverCandidates);
+      carryoverModal.classList.add("show");
+    }
+
+    function collectCarryoverValues() {
+      const inputs = Array.from(carryoverList.querySelectorAll(".carryover-kg-input"));
+      return inputs.map(function (input) {
+        return {
+          productCode: String(input.dataset.productCode || "").trim(),
+          name: String(input.dataset.name || "").trim(),
+          qtyKg: Number(input.value || 0)
+        };
+      }).filter(function (row) {
+        return !!row.productCode && row.qtyKg > 0;
+      });
+    }
+
+    function updateCartTotal() {
+      let totalTray = 0;
+      let totalAmount = 0;
+      numberInputs.forEach(function (input) {
+        const qty = Number(input.value || 0);
+        const price = Number(input.dataset.price || 0);
+        totalTray += qty;
+        totalAmount += qty * price;
+      });
+      cartTotal.textContent = "Sepet Tutari: " + formatTL(totalAmount) + " (" + totalTray + " tepsi)";
+      return { totalTray: totalTray, totalAmount: totalAmount };
+    }
+
+    function setDefaultDeliveryDate() {
+      const now = new Date();
+      now.setDate(now.getDate() + 1);
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      teslimatTarihi.value = yyyy + "-" + mm + "-" + dd;
+    }
+
+    function nextOrderNo(orders) {
+      const base = orders.length + 1;
+      return "SP-" + String(base).padStart(4, "0");
+    }
+
+    function getAuthSession() {
+      try {
+        return window.AuthSession && window.AuthSession.get ? window.AuthSession.get() : null;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    async function apiRequest(path, options) {
+      const currentSession = getAuthSession();
+      const response = await fetch(apiBaseUrl + path, Object.assign({}, options || {}, {
+        credentials: "include",
+        headers: Object.assign(
+          { "Content-Type": "application/json" },
+          (options && options.headers) || {}
+        )
+      }));
+      const payload = await response.json().catch(function () { return null; });
+      if (!response.ok || !payload || payload.ok !== true) {
+        throw new Error((payload && payload.message) || "API islemi basarisiz.");
+      }
+      return payload.data;
+    }
+
+    function isBranchActive() {
+      if (!branchContext || !branchContext.branch) {
+        return true;
+      }
+      if (typeof branchContext.branch.isActive === "boolean") {
+        return branchContext.branch.isActive;
+      }
+      return true;
+    }
+
+    function renderProducts() {
+      const htmlApi = (branchContext && branchContext.products ? branchContext.products : [])
+        .map(function (product) {
+          const key = product.code;
+          const safeName = escapeHtml(product.name);
+          const price = Number(product.adjustedPrice || 0);
+          const isActive = product.isActive !== false;
+          const imageUrl = product.imageUrl ? escapeHtml(product.imageUrl) : "";
+          return '' +
+            '<article class="item ' + (isActive ? "" : "passive") + ' ' + (imageUrl ? "with-thumb" : "") + '">' +
+            (imageUrl
+              ? ('<img class="item-thumb" src="' + imageUrl + '" alt="' + safeName + '">')
+              : '<div class="item-thumb empty">Resim Yok</div>') +
+            '  <strong>' + safeName + '</strong>' +
+            '  ' + (isActive ? "" : '<div class="passive-note">Pasif - Tedarik Saglanamiyor</div>') +
+            '  <div class="price">Tepsi Fiyati: <span>' + price + '</span> TL</div>' +
+            '  <label>Tepsi Sayisi<input type="number" name="' + key + '_tepsi" min="0" step="1" value="0" data-name="' + safeName + '" data-product="' + key + '" data-price="' + price + '" data-active="' + (isActive ? "true" : "false") + '"></label>' +
+            '</article>';
+        })
+        .join("");
+      productGrid.innerHTML = htmlApi;
+      numberInputs = Array.from(form.querySelectorAll('input[type="number"][data-product]'));
+      numberInputs.forEach(function (input) {
+        input.addEventListener("input", updateCartTotal);
+      });
+      updateCartTotal();
+    }
+
+    setDefaultDeliveryDate();
+    teslimatSaati.value = "07:00";
+
+    apiRequest("/branches/my-context", { method: "GET" })
+      .then(function (data) {
+        branchContext = data;
+        renderProducts();
+      })
+      .catch(function (err) {
+        showNotice("error", (err && err.message) || "Sube ayarlari alinamadi.");
+      });
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (!isBranchActive()) {
+        showNotice("error", "Bu siparis gerceklestirilemiyor. Lutfen merkez ile irtibata gecin.");
+        return;
+      }
+
+      const totals = updateCartTotal();
+      if (totals.totalTray === 0) {
+        showNotice("error", "En az bir urun icin tepsi sayisi girmelisin.");
+        return;
+      }
+
+      const passiveSelected = numberInputs
+        .filter(function (input) {
+          return input.dataset.active === "false" && Number(input.value || 0) > 0;
+        })
+        .map(function (input) {
+          return input.dataset.name;
+        });
+      if (passiveSelected.length) {
+        showNotice("error", passiveSelected.join(", ") + " urunu pasif durumda. Bu urun tedariki su anda saglanamiyor.");
+        return;
+      }
+
+      const items = [];
+      numberInputs.forEach(function (input) {
+        const qty = Number(input.value || 0);
+        if (qty > 0) {
+          items.push({
+            productCode: input.dataset.product,
+            qtyTray: qty,
+            name: input.dataset.name,
+            unitPrice: Number(input.dataset.price || 0)
+          });
+        }
+      });
+
+      pendingSubmit = {
+        totals: totals,
+        items: items,
+        deliveryDate: teslimatTarihi.value,
+        deliveryTime: teslimatSaati.value,
+        note: merkezNotu.value.trim()
+      };
+      try {
+        await openCarryoverModal();
+      } catch (err) {
+        showNotice("error", (err && err.message) || "Kalan urun penceresi acilamadi.");
+        pendingSubmit = null;
+      }
+    });
+
+    async function finalizeSubmitWithCarryovers(carryovers) {
+      if (!pendingSubmit) return;
+      const payload = pendingSubmit;
+
+      try {
+        const created = await apiRequest("/orders", {
+          method: "POST",
+          body: JSON.stringify({
+            deliveryDate: payload.deliveryDate,
+            deliveryTime: payload.deliveryTime,
+            note: payload.note,
+            items: payload.items.map(function (item) {
+              return { productCode: item.productCode, qtyTray: item.qtyTray };
+            }),
+            carryovers: carryovers.map(function (row) {
+              return { productCode: row.productCode, qtyKg: row.qtyKg };
+            })
+          })
+        });
+
+        showNotice("success", "Siparis kaydedildi. Siparis No: " + created.orderNo + " | Toplam: " + formatTL(Number(created.totalAmount || payload.totals.totalAmount)));
+        setTimeout(function () {
+          window.location.href = "siparislerim.html";
+        }, 3200);
+        pendingSubmit = null;
+      } catch (err) {
+        showNotice("error", (err && err.message) || "Siparis kaydedilemedi.");
+        pendingSubmit = null;
+      }
+    }
+
+    carryoverSkipBtn.addEventListener("click", function () {
+      closeCarryoverModal();
+      finalizeSubmitWithCarryovers([]);
+    });
+
+    carryoverConfirmBtn.addEventListener("click", function () {
+      carryoverConfirmBtn.disabled = true;
+      carryoverSkipBtn.disabled = true;
+      const rows = collectCarryoverValues();
+      closeCarryoverModal();
+      finalizeSubmitWithCarryovers(rows);
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
